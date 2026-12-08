@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="assets/seeker-icon.png">
+<title>Seeker and Pier — The taskbar and Explorer you miss, on your Mac</title>
+<meta name="description" content="Pier is a Dock that works like the Windows taskbar. Seeker is a file browser in the spirit of Windows Explorer. Two free Mac apps, one installer.">
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --ink: #1d1e20;
+    --ink-strong: #222222;
+    --ink-muted: #555555;
+    --ink-subtle: #666666;
+    --rule: #e5e5e5;
+    --rule-soft: #eeeeee;
+    --rule-frame: #dedede;
+    --pier-wash: #f3f9ff;
+    --seeker-wash: #fffbf1;
+    --pier-slot-bg: #f5f9fc;
+    --pier-slot-border: #dce7f2;
+    --pier-slot-hover: #c3d7eb;
+    --seeker-slot-bg: #fffaf0;
+    --seeker-slot-border: #eee2cf;
+    --seeker-slot-hover: #e2cfa9;
+    --neutral-slot-bg: #f6f5f4;
+    --neutral-slot-border: #e5e4e2;
+    --neutral-slot-hover: #cfcecc;
+    --slot-caption: #6b6865;
+    --bento-pier: #dfeaf6;
+    --bento-seeker: #f3e3c9;
+    --bento-neutral: #e6e6e6;
+    --pier-accent: #3f86e8;
+    --seeker-accent: #f0a030;
+    --btn-bg: #1d1e20;
+    --btn-bg-hover: #323438;
+    --btn-ink: #ffffff;
+    --btn-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --pill-border: #222222;
+    --badge-bg: #222222;
+    --badge-ink: #ffffff;
+    --kbd-bg: #f6f6f6;
+    --kbd-border: #d9d9d9;
+    --kbd-top: #fafafa;
+    --kbd-bottom: #e3e3e3;
+    --kbd-ink: #222222;
+    --focus: #1d1e20;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111214;
+      --surface: #181a1e;
+      --ink: #f3f4f6;
+      --ink-strong: #ffffff;
+      --ink-muted: #b4b9c2;
+      --ink-subtle: #9096a2;
+      --rule: rgba(255, 255, 255, 0.11);
+      --rule-soft: rgba(255, 255, 255, 0.08);
+      --rule-frame: rgba(255, 255, 255, 0.14);
+      --pier-wash: rgba(63, 134, 232, 0.11);
+      --seeker-wash: rgba(240, 160, 48, 0.09);
+      --pier-slot-bg: rgba(63, 134, 232, 0.08);
+      --pier-slot-border: rgba(63, 134, 232, 0.26);
+      --pier-slot-hover: rgba(63, 134, 232, 0.44);
+      --seeker-slot-bg: rgba(240, 160, 48, 0.08);
+      --seeker-slot-border: rgba(240, 160, 48, 0.26);
+      --seeker-slot-hover: rgba(240, 160, 48, 0.44);
+      --neutral-slot-bg: #181a1e;
+      --neutral-slot-border: rgba(255, 255, 255, 0.13);
+      --neutral-slot-hover: rgba(255, 255, 255, 0.26);
+      --slot-caption: #9aa0ab;
+      --bento-pier: rgba(63, 134, 232, 0.30);
+      --bento-seeker: rgba(240, 160, 48, 0.30);
+      --bento-neutral: rgba(255, 255, 255, 0.13);
+      --btn-bg: #f3f4f6;
+      --btn-bg-hover: #ffffff;
+      --btn-ink: #111214;
+      --btn-shadow: none;
+      --pill-border: rgba(255, 255, 255, 0.28);
+      --badge-bg: #f3f4f6;
+      --badge-ink: #111214;
+      --kbd-bg: #202329;
+      --kbd-border: rgba(255, 255, 255, 0.18);
+      --kbd-top: rgba(255, 255, 255, 0.06);
+      --kbd-bottom: rgba(0, 0, 0, 0.5);
+      --kbd-ink: #f3f4f6;
+      --focus: #f3f4f6;
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg);
+  }
+
+  .header-inner {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 10px 0;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-icons img {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  .brand-name {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-left: 2px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .site-nav a {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--ink-subtle);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 150ms ease;
+  }
+
+  .site-nav a:hover {
+    color: var(--ink);
+  }
+
+  /* Buttons */
+  .btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 39px;
+    padding: 0 14px 0 3px;
+    border-radius: 9px;
+    background: var(--btn-bg);
+    color: var(--btn-ink);
+    box-shadow: var(--btn-shadow);
+    border: 1px solid transparent;
+    transition: background-color 150ms ease, transform 100ms ease;
+    flex-shrink: 0;
+  }
+
+  .btn-download:hover {
+    background: var(--btn-bg-hover);
+  }
+
+  .btn-download:active {
+    transform: translateY(1px);
+  }
+
+  .btn-download-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.12);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 150ms ease;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .btn-download-icon {
+      background: rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  .btn-download:hover .btn-download-icon svg {
+    transform: translateY(2px);
+  }
+
+  .btn-download-icon svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 150ms ease;
+  }
+
+  .btn-download-label {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+  }
+
+  .btn-download-label span {
+    font-weight: 400;
+    opacity: 0.85;
+  }
+
+  .btn-download-lg {
+    height: 44px;
+    padding: 0 18px 0 5px;
+  }
+
+  .btn-download-lg .btn-download-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .btn-download-lg .btn-download-label {
+    font-size: 14px;
+  }
+
+  /* Key caps */
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 14px;
+    font-weight: 500;
+    color: var(--kbd-ink);
+    background: var(--kbd-bg);
+    border: 1.5px solid var(--kbd-border);
+    border-radius: 6px;
+    box-shadow: inset 0 1px 0 var(--kbd-top), 0 1.5px 0 var(--kbd-bottom);
+    vertical-align: 1px;
+  }
+
+  .keys-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .keys-sep {
+    font-size: 12px;
+    color: var(--ink-subtle);
+    margin: 0 2px;
+  }
+
+  /* Section chrome */
+  .section {
+    padding: 110px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .section-pier {
+    background: radial-gradient(ellipse 80% 55% at 50% 0%, var(--pier-wash) 0%, transparent 85%);
+  }
+
+  .section-seeker {
+    background: radial-gradient(ellipse 80% 55% at 50% 0%, var(--seeker-wash) 0%, transparent 85%);
+  }
+
+  .section-label {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    margin: 0 0 14px;
+  }
+
+  .section-title {
+    font-size: 46px;
+    line-height: 52px;
+    font-weight: 600;
+    letter-spacing: -1.38px;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .section-intro {
+    font-size: 18px;
+    line-height: 27px;
+    color: var(--ink-muted);
+    margin: 16px 0 0;
+    max-width: 640px;
+  }
+
+  .app-heading {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 56px;
+  }
+
+  .app-heading img {
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+    flex-shrink: 0;
+  }
+
+  .app-heading .section-label {
+    margin: 0 0 4px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 76px 0 72px;
+    text-align: center;
+  }
+
+  .hero-headline {
+    font-size: 52px;
+    line-height: 57px;
+    font-weight: 600;
+    letter-spacing: -1.8px;
+    color: var(--ink);
+    margin: 0 auto;
+    max-width: 780px;
+  }
+
+  .hero-line {
+    display: block;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    line-height: 27px;
+    color: var(--ink-muted);
+    margin: 22px auto 0;
+    max-width: 620px;
+  }
+
+  .hero-actions {
+    margin: 28px auto 0;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-cta-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .text-link {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--ink-subtle);
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+  }
+
+  .text-link:hover {
+    text-decoration-color: var(--ink);
+  }
+
+  .hero-meta {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--ink-subtle);
+    margin: 0;
+  }
+
+  .hero-pill-wrap {
+    margin: 64px auto 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 22px;
+    border-radius: 28px;
+    border: 2px solid var(--pill-border);
+    background: var(--surface);
+  }
+
+  .hero-pill img {
+    width: 106px;
+    height: 106px;
+    border-radius: 22px;
+  }
+
+  /* Hero-only entrance animation */
+  @keyframes heroRise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes iconSettle {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .hero-headline {
+    animation: heroRise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-sub,
+  .hero-actions {
+    animation: heroRise 420ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+  }
+
+  .hero-pill {
+    animation: heroRise 480ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+  }
+
+  .hero-pill .icon-seeker {
+    animation: iconSettle 360ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+  }
+
+  .hero-pill .icon-pier {
+    animation: iconSettle 360ms cubic-bezier(0.22, 1, 0.36, 1) 400ms both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-headline,
+    .hero-sub,
+    .hero-actions,
+    .hero-pill,
+    .hero-pill .icon-seeker,
+    .hero-pill .icon-pier {
+      animation: none;
+    }
+  }
+
+  /* Screenshot slots */
+
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid var(--neutral-slot-border);
+  }
+
+
+
+
+
+
+
+
+  .hero-slot {
+    margin-top: 28px;
+  }
+
+  /* Bento grid (At a glance) */
+  .bento-frame {
+    margin-top: 56px;
+    padding: 16px;
+    border: 1px solid var(--rule-frame);
+    border-radius: 18px;
+    background: var(--bg);
+  }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(170px, auto);
+    gap: 16px;
+  }
+
+  .bento-card {
+    position: relative;
+    border-radius: 14px;
+    border: 1px solid var(--bento-neutral);
+    background: var(--surface);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .bento-card.is-pier {
+    border-color: var(--bento-pier);
+  }
+
+  .bento-card.is-seeker {
+    border-color: var(--bento-seeker);
+  }
+
+  .bento-span-2 {
+    grid-column: span 2;
+  }
+
+  .bento-row-2 {
+    grid-row: span 2;
+  }
+
+  .bento-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .bento-title {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .bento-badge {
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: var(--badge-bg);
+    color: var(--badge-ink);
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .bento-copy {
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--ink-muted);
+    margin: 10px 0 0;
+  }
+
+  .bento-split {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 14px;
+    border: 1px solid var(--bento-neutral);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .bento-split-half {
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .bento-split-half + .bento-split-half {
+    border-left: 1px solid var(--rule-frame);
+  }
+
+  /* Feature rows */
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .feature-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 56px;
+    align-items: center;
+    padding: 56px 0;
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  .feature-row:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .feature-row.is-reversed {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .feature-row.is-reversed .feature-copy {
+    order: 2;
+  }
+
+  .feature-row.is-reversed .feature-media {
+    order: 1;
+  }
+
+  .feature-row.is-wide-media {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .feature-row.is-wide-media .feature-copy {
+    max-width: 680px;
+  }
+
+  .feature-title {
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0 0 14px;
+  }
+
+  .feature-body {
+    font-size: 17px;
+    line-height: 25.5px;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  /* Compact list at end of Pier / Seeker */
+  .compact-block {
+    padding-top: 56px;
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  .compact-title {
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 20px;
+  }
+
+  .compact-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 48px;
+  }
+
+  .compact-list li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 15px;
+    line-height: 23px;
+    color: var(--ink-muted);
+  }
+
+  .compact-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pier-accent);
+  }
+
+  .compact-list.is-seeker li::before {
+    background: var(--seeker-accent);
+  }
+
+  /* Together section */
+  .together-list {
+    list-style: none;
+    margin: 36px 0 40px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 780px;
+  }
+
+  .together-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--ink-muted);
+  }
+
+  .pair-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .pair-icons img {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+  }
+
+  /* Shortcuts */
+  .shortcuts-grid {
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px;
+  }
+
+  .shortcut-group-title {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .shortcut-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .shortcut-dot.is-pier {
+    background: var(--pier-accent);
+  }
+
+  .shortcut-dot.is-seeker {
+    background: var(--seeker-accent);
+  }
+
+  .shortcut-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .shortcut-list li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .shortcut-list li:last-child {
+    border-bottom: none;
+  }
+
+  .shortcut-keys {
+    min-width: 148px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .shortcut-label {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--ink-muted);
+  }
+
+  /* Install */
+  .install-steps {
+    list-style: none;
+    margin: 36px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .install-step {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-text {
+    font-size: 15px;
+    line-height: 23px;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  .step-text strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .install-notes {
+    margin: 28px 0 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 720px;
+  }
+
+  .install-notes p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--ink-subtle);
+  }
+
+  .install-notes strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Privacy */
+  .privacy-body {
+    font-size: 17px;
+    line-height: 25.5px;
+    color: var(--ink-muted);
+    margin: 18px 0 20px;
+    max-width: 580px;
+  }
+
+  /* Questions (all open by default, no accordion script) */
+  .qa-list {
+    margin: 40px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .qa-item {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+    gap: 24px 48px;
+    align-items: baseline;
+  }
+
+  .qa-q {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .qa-a {
+    font-size: 15px;
+    line-height: 23px;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    padding: 64px 0 56px;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+    margin-bottom: 28px;
+  }
+
+  .footer-links a {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--ink-subtle);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 150ms ease;
+  }
+
+  .footer-links a:hover {
+    color: var(--ink);
+  }
+
+  .footer-links a svg {
+    width: 13px;
+    height: 13px;
+    transition: transform 150ms ease;
+  }
+
+  .footer-links a:hover svg {
+    transform: translate(2px, -2px);
+  }
+
+  .footer-legal {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--ink-subtle);
+    margin: 0;
+    max-width: 680px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1224px) {
+    .container {
+      padding: 0 32px;
+    }
+  }
+
+  @media (max-width: 1080px) {
+    .site-nav {
+      gap: 14px;
+    }
+
+    .feature-row,
+    .feature-row.is-reversed {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px;
+    }
+
+    .qa-item {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .container {
+      padding: 0 20px;
+    }
+
+    .header-inner {
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      padding: 12px 0;
+    }
+
+    .header-right {
+      width: 100%;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .site-nav {
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .site-nav a {
+      font-size: 13px;
+      min-height: 36px;
+    }
+
+    .hero {
+      padding: 48px 0 48px;
+    }
+
+    .hero-headline {
+      font-size: 36px;
+      line-height: 41px;
+      letter-spacing: -1.1px;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      line-height: 24px;
+    }
+
+    .hero-pill-wrap {
+      margin-top: 40px;
+    }
+
+    .hero-pill {
+      padding: 12px 18px;
+      border-radius: 22px;
+      gap: 14px;
+    }
+
+    .hero-pill img {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+    }
+
+    .section {
+      padding: 72px 0;
+    }
+
+    .section-title {
+      font-size: 32px;
+      line-height: 38px;
+      letter-spacing: -0.9px;
+    }
+
+    .bento-frame {
+      margin-top: 36px;
+      padding: 12px;
+    }
+
+    .bento-grid {
+      grid-template-columns: 1fr;
+      grid-auto-rows: auto;
+    }
+
+    .bento-span-2,
+    .bento-row-2 {
+      grid-column: auto;
+      grid-row: auto;
+    }
+
+    .bento-split {
+      grid-template-columns: 1fr;
+    }
+
+    .bento-split-half + .bento-split-half {
+      border-left: none;
+      border-top: 1px solid var(--rule-frame);
+    }
+
+    .feature-row,
+    .feature-row.is-reversed {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      padding: 40px 0;
+    }
+
+    .feature-row.is-reversed .feature-copy,
+    .feature-row .feature-copy {
+      order: 2;
+    }
+
+    .feature-row.is-reversed .feature-media,
+    .feature-row .feature-media {
+      order: 1;
+    }
+
+    .compact-list,
+    .shortcuts-grid,
+    .install-steps {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .shortcuts-grid {
+      gap: 36px;
+    }
+
+    .shortcut-list li {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .shortcut-keys {
+      min-width: 0;
+    }
+  }
+  /* On a phone the two headline lines run on, so they wrap where they fit. */
+  @media (max-width: 560px) {
+    .hero-line { display: inline; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#">
+      <span class="brand-icons">
+        <img src="assets/seeker-icon.png" alt="Seeker app icon" width="34" height="34">
+        <img src="assets/pier-icon.png" alt="Pier app icon" width="34" height="34">
+      </span>
+      <span class="brand-name">Seeker and Pier</span>
+    </a>
+
+    <div class="header-right">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#pier">Pier</a>
+        <a href="#seeker">Seeker</a>
+        <a href="#together">Together</a>
+        <a href="#install">Install</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+      <a class="btn-download" href="https://github.com/Candy9512/seeker-pier/releases/latest/download/Seeker-and-Pier.pkg">
+        <span class="btn-download-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v11"></path>
+            <polyline points="7 11 12 16 17 11"></polyline>
+            <line x1="5" y1="20" x2="19" y2="20"></line>
+          </svg>
+        </span>
+        <span class="btn-download-label">Download</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero-headline">
+        <span class="hero-line">The taskbar and Explorer</span>
+        <span class="hero-line">you miss, on your Mac.</span>
+      </h1>
+      <p class="hero-sub">Pier is a Dock that works like the Windows taskbar. Seeker is a file browser in the spirit of Windows Explorer. Two free apps, one installer.</p>
+
+      <div class="hero-actions">
+        <div class="hero-cta-row">
+          <a class="btn-download btn-download-lg" href="https://github.com/Candy9512/seeker-pier/releases/latest/download/Seeker-and-Pier.pkg">
+            <span class="btn-download-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 4v11"></path>
+                <polyline points="7 11 12 16 17 11"></polyline>
+                <line x1="5" y1="20" x2="19" y2="20"></line>
+              </svg>
+            </span>
+            <span class="btn-download-label">Download <span>for Mac</span></span>
+          </a>
+          <a class="text-link" href="#install">How to install</a>
+        </div>
+        <p class="hero-meta">Version 1.0 · Free · macOS 26 or later · Apple silicon and Intel</p>
+      </div>
+
+      <div class="hero-pill-wrap">
+        <div class="hero-pill" aria-label="Seeker and Pier app icons">
+          <img class="icon-seeker" src="assets/seeker-icon.png" alt="Seeker app icon" width="106" height="106">
+          <img class="icon-pier" src="assets/pier-icon.png" alt="Pier app icon" width="106" height="106">
+        </div>
+      </div>
+
+      <img class="shot hero-slot" src="assets/pier-dock.jpg" alt="Pier's Dock along the bottom of the screen, with Seeker at the left end" width="1960" height="326">
+    </div>
+  </section>
+
+  <!-- 2. At a glance -->
+  <section class="section" aria-labelledby="glance-title">
+    <div class="container">
+      <p class="section-label">At a glance</p>
+      <h2 class="section-title" id="glance-title">What you get back</h2>
+
+      <div class="bento-frame">
+        <div class="bento-grid">
+          <article class="bento-card is-pier">
+            <div>
+              <div class="bento-card-head">
+                <h3 class="bento-title">Window previews</h3>
+                <span class="bento-badge">Pier</span>
+              </div>
+              <p class="bento-copy">Point at an app in the Dock to see its windows. Click one to bring just that window forward.</p>
+            </div>
+          </article>
+
+          <article class="bento-card is-pier bento-span-2">
+            <div>
+              <div class="bento-card-head">
+                <h3 class="bento-title"><kbd>⌘</kbd> <kbd>Tab</kbd> switches windows, not apps</h3>
+                <span class="bento-badge">Pier</span>
+              </div>
+              <p class="bento-copy">Every window on the desktop, most recent first.</p>
+            </div>
+            <div class="keys-group" aria-hidden="true">
+              <kbd>⌘</kbd><kbd>Tab</kbd>
+            </div>
+          </article>
+
+          <article class="bento-card is-seeker bento-row-2">
+            <div>
+              <div class="bento-card-head">
+                <h3 class="bento-title">Cut and paste files</h3>
+                <span class="bento-badge">Seeker</span>
+              </div>
+              <p class="bento-copy"><kbd>⌘</kbd><kbd>X</kbd> then <kbd>⌘</kbd><kbd>V</kbd> moves files, as Ctrl-X and Ctrl-V do in Explorer.</p>
+            </div>
+            <div class="keys-group" aria-hidden="true">
+              <kbd>⌘</kbd><kbd>X</kbd>
+              <span class="keys-sep">then</span>
+              <kbd>⌘</kbd><kbd>V</kbd>
+            </div>
+          </article>
+
+          <article class="bento-card is-pier">
+            <div>
+              <div class="bento-card-head">
+                <h3 class="bento-title">Run</h3>
+                <span class="bento-badge">Pier</span>
+              </div>
+              <p class="bento-copy"><kbd>⌃</kbd><kbd>R</kbd> opens a Run box. Type an app, a folder or a web address. Even "notepad", "calc" and "cmd" work.</p>
+            </div>
+            <div class="keys-group" aria-hidden="true">
+              <kbd>⌃</kbd><kbd>R</kbd>
+            </div>
+          </article>
+
+          <article class="bento-card is-pier">
+            <div>
+              <div class="bento-card-head">
+                <h3 class="bento-title">Clipboard history</h3>
+                <span class="bento-badge">Pier</span>
+              </div>
+              <p class="bento-copy"><kbd>⌃</kbd><kbd>V</kbd> shows your last 25 copies.</p>
+            </div>
+            <div class="keys-group" aria-hidden="true">
+              <kbd>⌃</kbd><kbd>V</kbd>
+            </div>
+          </article>
+
+          <article class="bento-card is-seeker bento-span-2">
+            <div>
+              <div class="bento-card-head">
+                <h3 class="bento-title">Undo for files</h3>
+                <span class="bento-badge">Seeker</span>
+              </div>
+              <p class="bento-copy"><kbd>⌘</kbd><kbd>Z</kbd> takes back a move, copy, rename or delete.</p>
+            </div>
+            <div class="keys-group" aria-hidden="true">
+              <kbd>⌘</kbd><kbd>Z</kbd>
+            </div>
+          </article>
+
+          <div class="bento-split">
+            <article class="bento-split-half">
+              <div>
+                <div class="bento-card-head">
+                  <h3 class="bento-title">A volume mixer</h3>
+                  <span class="bento-badge">Pier</span>
+                </div>
+                <p class="bento-copy">A slider and a mute button for every app.</p>
+              </div>
+            </article>
+            <article class="bento-split-half">
+              <div>
+                <div class="bento-card-head">
+                  <h3 class="bento-title">A folder tree and an address bar</h3>
+                  <span class="bento-badge">Seeker</span>
+                </div>
+                <p class="bento-copy">Expand folders in the sidebar; click the path to type one.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Pier -->
+  <section class="section section-pier" id="pier" aria-labelledby="pier-title">
+    <div class="container">
+      <div class="app-heading">
+        <img src="assets/pier-icon.png" alt="Pier app icon" width="46" height="46">
+        <div>
+          <p class="section-label">Pier</p>
+          <h2 class="section-title" id="pier-title">The Dock, working like a taskbar.</h2>
+        </div>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature-row is-wide-media">
+          <div class="feature-copy">
+            <h3 class="feature-title">A Dock where everything moves.</h3>
+            <p class="feature-body">Apps, folders, files, web links and spacers. Drag to reorder, drag off to remove, Finder included. Badges, bouncing icons, magnification, left, bottom or right, and auto-hide all work as usual, and Pier stays in step with the macOS Dock's own settings.</p>
+          </div>
+          <div class="feature-media">
+            <img class="shot" src="assets/pier-dock-left.jpg" alt="The left half of Pier's Dock: Seeker first, then apps, with dots under the ones that are running" width="1470" height="245" loading="lazy">
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <div class="feature-copy">
+            <h3 class="feature-title">See the window before you switch.</h3>
+            <p class="feature-body">Point at a running app and its windows appear with live pictures. Click one to bring only that window forward; click the front window to minimize it; ✕ closes it.</p>
+          </div>
+          <div class="feature-media">
+            <img class="shot" src="assets/pier-previews.jpg" alt="Three previews of Seeker's windows above its icon in Pier's Dock, with a close button on the one under the pointer" width="1600" height="1000" loading="lazy">
+          </div>
+        </div>
+
+        <div class="feature-row is-reversed">
+          <div class="feature-copy">
+            <h3 class="feature-title"><kbd>⌘</kbd> <kbd>Tab</kbd>, the Windows way.</h3>
+            <p class="feature-body">It lists windows, not apps, most recently used first, with a picture of each. A quick tap flips to the previous window. Delete closes the chosen one.</p>
+          </div>
+          <div class="feature-media">
+            <img class="shot" src="assets/pier-switcher.jpg" alt="Pier's window switcher: six windows from four apps, each with its picture, the second one chosen" width="1600" height="1000" loading="lazy">
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <div class="feature-copy">
+            <h3 class="feature-title">Run.</h3>
+            <p class="feature-body"><kbd>⌃</kbd><kbd>R</kbd>. Type an app's name, a path or a web address, and it opens. Old habits work: explorer, cmd, notepad, calc, control, taskmgr, mspaint.</p>
+          </div>
+          <div class="feature-media">
+            <img class="shot" src="assets/pier-run.jpg" alt="Pier's Run box at the bottom left of the screen, above the Dock, with notepad typed in" width="1600" height="1000" loading="lazy">
+          </div>
+        </div>
+
+        <div class="feature-row is-reversed">
+          <div class="feature-copy">
+            <h3 class="feature-title">Clipboard history.</h3>
+            <p class="feature-body"><kbd>⌃</kbd><kbd>V</kbd> shows the last 25 things you copied: text, pictures and files. It lives in memory only and is gone when Pier quits. Items that password managers mark as private are never recorded.</p>
+          </div>
+          <div class="feature-media">
+            <img class="shot" src="assets/pier-clipboard.jpg" alt="Pier's clipboard history: a list of copied text, a picture and files, with the second item chosen" width="1600" height="1000" loading="lazy">
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <div class="feature-copy">
+            <h3 class="feature-title">A mixer in the menu bar.</h3>
+            <p class="feature-body">One slider and one mute button for each app that makes sound, and a choice of output for each. Scroll over the icon to change the volume.</p>
+          </div>
+          <div class="feature-media">
+            <img class="shot" src="assets/pier-mixer.jpg" alt="Pier's volume mixer: a slider for the speakers, then one each for Music, Google Chrome and QuickTime Player" width="1280" height="800" loading="lazy">
+          </div>
+        </div>
+      </div>
+
+      <div class="compact-block">
+        <h3 class="compact-title">And the small things you take for granted.</h3>
+        <ul class="compact-list">
+          <li>Folders open as a fan, grid or list. Drop files on a folder to move them there, or on the Trash to delete them.</li>
+          <li><kbd>⌃</kbd><kbd>1</kbd> to <kbd>⌃</kbd><kbd>9</kbd> open the Dock's apps in order. <kbd>⌃</kbd><kbd>⌥</kbd><kbd>D</kbd> shows the desktop.</li>
+          <li><kbd>⌘</kbd><kbd>⇧</kbd><kbd>3</kbd> and <kbd>⌘</kbd><kbd>⇧</kbd><kbd>4</kbd> screenshots are copied to the clipboard as well as saved, with a thumbnail you can drag into another app.</li>
+          <li>Calendar shows today's date and Activity Monitor shows its live graph.</li>
+          <li>Every shortcut can be turned off in Pier Settings.</li>
+          <li>Quit Pier and the macOS Dock comes back.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Seeker -->
+  <section class="section section-seeker" id="seeker" aria-labelledby="seeker-title">
+    <div class="container">
+      <div class="app-heading">
+        <img src="assets/seeker-icon.png" alt="Seeker app icon" width="46" height="46">
+        <div>
+          <p class="section-label">Seeker</p>
+          <h2 class="section-title" id="seeker-title">A file browser that works the way you expect.</h2>
+        </div>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature-row">
+          <div class="feature-copy">
+            <h3 class="feature-title">Three views, folders on top.</h3>
+            <p class="feature-body">Icons (<kbd>⌘</kbd><kbd>1</kbd>), List (<kbd>⌘</kbd><kbd>2</kbd>) and Columns (<kbd>⌘</kbd><kbd>3</kbd>). Folders always sort first, folder sizes are shown, and pictures, PDFs and movies get real thumbnails.</p>
+          </div>
+          <div class="feature-media">
+            <img class="shot" src="assets/seeker-list.jpg" alt="Seeker in list view: folders first, a PDF selected, and its preview in the details pane" width="1372" height="871" loading="lazy">
+          </div>
+        </div>
+
+        <div class="feature-row is-reversed">
+          <div class="feature-copy">
+            <h3 class="feature-title">A folder tree, and drives that show how full they are.</h3>
+            <p class="feature-body">Expand any folder in the sidebar. Each drive has a capacity bar that turns red when it is nearly full, and an eject button.</p>
+          </div>
+          <div class="feature-media">
+            <img class="shot" src="assets/seeker-sidebar.jpg" alt="Seeker's sidebar: an expanded folder tree, and two drives with capacity bars and an eject button" width="1388" height="868" loading="lazy">
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <div class="feature-copy">
+            <h3 class="feature-title">An address bar you can type in.</h3>
+            <p class="feature-body">Click a folder in the path to jump to it, or click the empty part (<kbd>⌘</kbd><kbd>L</kbd>) and type a path. Tabs sit above it, with a + that is always there (<kbd>⌘</kbd><kbd>T</kbd>).</p>
+          </div>
+          <div class="feature-media">
+            <img class="shot" src="assets/seeker-tabs.jpg" alt="Seeker in icon view with three tabs above the files and the path bar below them" width="1372" height="871" loading="lazy">
+          </div>
+        </div>
+
+        <div class="feature-row is-reversed">
+          <div class="feature-copy">
+            <h3 class="feature-title">Copy and move with a progress bar.</h3>
+            <p class="feature-body">"Copying 3 items, 1.2 GB of 4.5 GB, about 2 minutes left", with a Stop button. Nothing is ever replaced: if a name is taken, the new file gets a number.</p>
+          </div>
+          <div class="feature-media">
+            <img class="shot" src="assets/seeker-copy.jpg" alt="Seeker copying to a backup drive: 2.55 GB of 3.28 GB, a progress bar and a Stop button at the bottom of the window" width="1372" height="871" loading="lazy">
+          </div>
+        </div>
+
+        <div class="feature-row is-wide-media">
+          <div class="feature-copy">
+            <h3 class="feature-title">Undo, for files.</h3>
+            <p class="feature-body"><kbd>⌘</kbd><kbd>Z</kbd> takes back a move, copy, rename, new folder or trip to the Trash, across every window.</p>
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <div class="feature-copy">
+            <h3 class="feature-title">Details at the side.</h3>
+            <p class="feature-body">A large preview, size, dates, tags and what opens it, with Open With, Share and Quick Look one click away (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>I</kbd>).</p>
+          </div>
+          <div class="feature-media">
+            <img class="shot" src="assets/seeker-details.jpg" alt="Seeker's details pane: a large preview of a photo, Open With, Share, Quick Look and Trash buttons, size and dates" width="1388" height="868" loading="lazy">
+          </div>
+        </div>
+      </div>
+
+      <div class="compact-block">
+        <h3 class="compact-title">And the rest of Explorer's toolkit.</h3>
+        <ul class="compact-list is-seeker">
+          <li>Search looks through the folder and everything inside it.</li>
+          <li>New Text File (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>N</kbd>) and New Folder (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>N</kbd>), from the toolbar or a right-click.</li>
+          <li>Open in Terminal (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>T</kbd>), Copy Path (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>C</kbd>) and Show in Finder (<kbd>⌘</kbd><kbd>R</kbd>).</li>
+          <li>Quick Look with <kbd>Space</kbd>. Finder's tags, shown and editable.</li>
+          <li>A Trash view with Put Back (needs Full Disk Access).</li>
+          <li>Dimensions and Duration columns for pictures and recordings.</li>
+          <li>Its own Run box: <kbd>⌃</kbd><kbd>⌥</kbd><kbd>R</kbd> from any app.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Together -->
+  <section class="section" id="together" aria-labelledby="together-title">
+    <div class="container">
+      <p class="section-label">Together</p>
+      <h2 class="section-title" id="together-title">Better as a pair.</h2>
+      <p class="section-intro">Each app works without the other. With both installed:</p>
+
+      <ul class="together-list">
+        <li>
+          <span class="pair-icons" aria-hidden="true">
+            <img src="assets/seeker-icon.png" alt="" width="22" height="22">
+            <img src="assets/pier-icon.png" alt="" width="22" height="22">
+          </span>
+          <span>Seeker takes Finder's place at the left end of the Dock, as Explorer does on the taskbar. You can still move it or put Finder back.</span>
+        </li>
+        <li>
+          <span class="pair-icons" aria-hidden="true">
+            <img src="assets/seeker-icon.png" alt="" width="22" height="22">
+            <img src="assets/pier-icon.png" alt="" width="22" height="22">
+          </span>
+          <span>Folders and the Trash on Pier's Dock open in Seeker.</span>
+        </li>
+        <li>
+          <span class="pair-icons" aria-hidden="true">
+            <img src="assets/seeker-icon.png" alt="" width="22" height="22">
+            <img src="assets/pier-icon.png" alt="" width="22" height="22">
+          </span>
+          <span>Files you drop on Pier's folders or Trash are moved by Seeker, with its progress bar and Undo.</span>
+        </li>
+        <li>
+          <span class="pair-icons" aria-hidden="true">
+            <img src="assets/seeker-icon.png" alt="" width="22" height="22">
+            <img src="assets/pier-icon.png" alt="" width="22" height="22">
+          </span>
+          <span>One Run box: Seeker's Run opens Pier's, starting in the folder you are looking at.</span>
+        </li>
+        <li>
+          <span class="pair-icons" aria-hidden="true">
+            <img src="assets/seeker-icon.png" alt="" width="22" height="22">
+            <img src="assets/pier-icon.png" alt="" width="22" height="22">
+          </span>
+          <span>One installer, one version number, one update check.</span>
+        </li>
+      </ul>
+
+      <img class="shot" src="assets/together.jpg" alt="A Seeker window on the desktop above Pier's Dock" width="1600" height="1000" loading="lazy">
+    </div>
+  </section>
+
+  <!-- 6. Shortcuts -->
+  <section class="section" aria-labelledby="keys-title">
+    <div class="container">
+      <p class="section-label">Shortcuts</p>
+      <h2 class="section-title" id="keys-title">The keys</h2>
+
+      <div class="shortcuts-grid">
+        <div>
+          <h3 class="shortcut-group-title"><span class="shortcut-dot is-pier" aria-hidden="true"></span>Pier</h3>
+          <ul class="shortcut-list">
+            <li>
+              <span class="shortcut-keys"><kbd>⌃</kbd><kbd>R</kbd></span>
+              <span class="shortcut-label">Run</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>⌃</kbd><kbd>V</kbd></span>
+              <span class="shortcut-label">Clipboard history</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>⌃</kbd><kbd>1</kbd><span class="keys-sep">–</span><kbd>9</kbd></span>
+              <span class="shortcut-label">Open the Dock's apps</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>D</kbd></span>
+              <span class="shortcut-label">Show the desktop</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>⌘</kbd><kbd>Tab</kbd></span>
+              <span class="shortcut-label">Switch windows</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>3</kbd><span class="keys-sep">/</span><kbd>⌘</kbd><kbd>⇧</kbd><kbd>4</kbd></span>
+              <span class="shortcut-label">Screenshot to clipboard</span>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="shortcut-group-title"><span class="shortcut-dot is-seeker" aria-hidden="true"></span>Seeker</h3>
+          <ul class="shortcut-list">
+            <li>
+              <span class="shortcut-keys"><kbd>⌘</kbd><kbd>1</kbd> <kbd>⌘</kbd><kbd>2</kbd> <kbd>⌘</kbd><kbd>3</kbd></span>
+              <span class="shortcut-label">Icons, List, Columns</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>⌘</kbd><kbd>T</kbd></span>
+              <span class="shortcut-label">New tab</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>⌘</kbd><kbd>L</kbd></span>
+              <span class="shortcut-label">Edit the path</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>⌘</kbd><kbd>X</kbd> <kbd>⌘</kbd><kbd>V</kbd></span>
+              <span class="shortcut-label">Cut and paste files</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd></span>
+              <span class="shortcut-label">Move here</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>⌘</kbd><kbd>Z</kbd></span>
+              <span class="shortcut-label">Undo</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>Space</kbd></span>
+              <span class="shortcut-label">Quick Look</span>
+            </li>
+            <li>
+              <span class="shortcut-keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>R</kbd></span>
+              <span class="shortcut-label">Run</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Install -->
+  <section class="section" id="install" aria-labelledby="install-title">
+    <div class="container">
+      <p class="section-label">Setup</p>
+      <h2 class="section-title" id="install-title">Install</h2>
+      <p class="section-intro">Seeker and Pier aren't notarized by Apple, so macOS asks you to confirm the installer once.</p>
+
+      <ol class="install-steps">
+        <li class="install-step">
+          <span class="step-num" aria-hidden="true">1</span>
+          <p class="step-text">Download <strong>Seeker-and-Pier.pkg</strong> and open it. macOS says it can't check the installer for malicious software. Click <strong>Done</strong>.</p>
+        </li>
+        <li class="install-step">
+          <span class="step-num" aria-hidden="true">2</span>
+          <p class="step-text">Open <strong>System Settings › Privacy &amp; Security</strong>, scroll to the message about Seeker-and-Pier.pkg, and click <strong>Open Anyway</strong>.</p>
+        </li>
+        <li class="install-step">
+          <span class="step-num" aria-hidden="true">3</span>
+          <p class="step-text">Follow the installer. "Install for all users" puts both apps in Applications; "Install for me only" puts them in your home folder's Applications.</p>
+        </li>
+        <li class="install-step">
+          <span class="step-num" aria-hidden="true">4</span>
+          <p class="step-text">On its first start, Pier asks for Accessibility and Screen Recording. It works without them, with fewer features.</p>
+        </li>
+      </ol>
+
+      <div class="install-notes">
+        <p><strong>Updates:</strong> Pier checks once a day and tells you when there's a new version. You can turn that off.</p>
+        <p><strong>Uninstall:</strong> quit both apps and drag them to the Trash. The macOS Dock comes back when Pier quits.</p>
+      </div>
+
+      <a class="btn-download btn-download-lg" href="https://github.com/Candy9512/seeker-pier/releases/latest/download/Seeker-and-Pier.pkg">
+        <span class="btn-download-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v11"></path>
+            <polyline points="7 11 12 16 17 11"></polyline>
+            <line x1="5" y1="20" x2="19" y2="20"></line>
+          </svg>
+        </span>
+        <span class="btn-download-label">Download <span>for Mac</span></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 8. Privacy -->
+  <section class="section" id="privacy" aria-labelledby="privacy-title">
+    <div class="container">
+      <p class="section-label">Privacy</p>
+      <h2 class="section-title" id="privacy-title">Nothing is collected.</h2>
+      <p class="privacy-body">No accounts, analytics, ads or crash reports. The only thing either app sends over the internet is the update check, a single request to GitHub.</p>
+      <a class="text-link" href="https://github.com/Candy9512/seeker-pier/blob/main/PRIVACY.md">Read the privacy policy</a>
+    </div>
+  </section>
+
+  <!-- 9. Questions -->
+  <section class="section" aria-labelledby="questions-title">
+    <div class="container">
+      <p class="section-label">FAQ</p>
+      <h2 class="section-title" id="questions-title">Questions</h2>
+
+      <dl class="qa-list">
+        <div class="qa-item">
+          <dt class="qa-q">Do I need both?</dt>
+          <dd class="qa-a">No. Each works alone: Pier with Finder, or Seeker with the macOS Dock.</dd>
+        </div>
+        <div class="qa-item">
+          <dt class="qa-q">Does Seeker replace Finder?</dt>
+          <dd class="qa-a">No. Finder keeps running, and Seeker has Show in Finder for anything it doesn't do.</dd>
+        </div>
+        <div class="qa-item">
+          <dt class="qa-q">How do I get the macOS Dock back?</dt>
+          <dd class="qa-a">Quit Pier, from its Settings or by right-clicking an empty part of the Dock.</dd>
+        </div>
+        <div class="qa-item">
+          <dt class="qa-q">Which languages?</dt>
+          <dd class="qa-a">English, 日本語, 简体中文, 繁體中文, 한국어, Español, Français, Deutsch, Italiano and Português (Brasil).</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<!-- 10. Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/Candy9512/seeker-pier/releases">
+        Release notes
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="7" y1="17" x2="17" y2="7"></line>
+          <polyline points="8 7 17 7 17 16"></polyline>
+        </svg>
+      </a>
+      <a href="https://github.com/Candy9512/seeker-pier/blob/main/PRIVACY.md">
+        Privacy
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="7" y1="17" x2="17" y2="7"></line>
+          <polyline points="8 7 17 7 17 16"></polyline>
+        </svg>
+      </a>
+      <a href="https://github.com/Candy9512/seeker-pier/issues">
+        Feedback
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="7" y1="17" x2="17" y2="7"></line>
+          <polyline points="8 7 17 7 17 16"></polyline>
+        </svg>
+      </a>
+      <a href="https://github.com/Candy9512/seeker-pier">
+        GitHub
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="7" y1="17" x2="17" y2="7"></line>
+          <polyline points="8 7 17 7 17 16"></polyline>
+        </svg>
+      </a>
+    </nav>
+    <p class="footer-legal">Windows is a trademark of Microsoft. Mac, macOS, Finder and Dock are trademarks of Apple. Seeker and Pier are not affiliated with either.</p>
+  </div>
+</footer>
+
+</body>
+</html>
